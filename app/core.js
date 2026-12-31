@@ -64,7 +64,7 @@
     o.name = p.name || 'friend';
     o.year = C.plannerYear(p);
     o.yy = String(o.year).slice(-2);
-    o.theme = ['meadow', 'blush', 'summit'].indexOf(p.theme) >= 0 ? p.theme : 'meadow';
+    o.theme = ['meadow', 'blush', 'summit', 'pastel', 'stationery'].indexOf(p.theme) >= 0 ? p.theme : 'meadow';
     o.custom_colors = !!p.custom_colors;
     o.word = p.word_of_the_year || '';
     o.intro = p.intro || '';
@@ -90,9 +90,9 @@
     o.sunday_review = (p.sunday_review && p.sunday_review.length) ? p.sunday_review : ['What went well this week?', 'What felt heavy?', 'One thing to carry into next week'];
     o.dates = (p.dates || []).filter(function (d) { return d && d.date && d.title; });
     var m = p.modules || {};
-    var def = { water: true, mood: true, journal: true, sunday_review: true };
+    var def = { water: true, mood: true, journal: true, sunday_review: true, notes: true, schedule: true, tasks: true };
     o.mod = {};
-    ['water', 'mood', 'journal', 'sunday_review', 'look_back', 'life_wheel', 'travel', 'things', 'monthly', 'money', 'health', 'people', 'home', 'learning', 'books', 'gratitude', 'year_review'].forEach(function (k) {
+    ['water', 'mood', 'journal', 'sunday_review', 'notes', 'tasks', 'schedule', 'look_back', 'life_wheel', 'travel', 'things', 'monthly', 'money', 'health', 'people', 'home', 'learning', 'books', 'gratitude', 'year_review'].forEach(function (k) {
       var v = (k in m) ? m[k] : def[k];
       o.mod[k] = v ? (typeof v === 'object' ? v : {}) : null;
     });

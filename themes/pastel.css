@@ -1,0 +1,104 @@
+/* Pastel Cloud: soft, dreamy illustrated pastels — buttercream, strawberry milk, lavender mist, matcha, peach sorbet, and cloud blue. */
+[data-theme="pastel"] {
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-body: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --fw-display: 380;
+
+  --bg: #FDF9F4;
+  --ink: #3E3342;
+  --ink-2: #75687A;
+  --ink-3: #ABA0B0;
+  --line: rgba(94, 72, 102, .09);
+  --focus: #B388D9;
+  --focus-soft: rgba(179, 136, 217, .34);
+
+  --card: rgba(255, 253, 250, .86);
+  --card-2: #FFFFFF;
+  --radius: 28px;
+  --radius-tile: 22px;
+  --gap: 18px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .85) inset, 0 2px 4px rgba(120, 86, 118, .04), 0 18px 36px -24px rgba(132, 92, 126, .26);
+  --mini-shadow: 0 1px 2px rgba(120, 86, 118, .08), 0 6px 14px -10px rgba(132, 92, 126, .28);
+  --hero-shadow: 0 30px 60px -38px rgba(132, 92, 126, .42);
+  --tile-hover: 0 14px 24px -18px rgba(132, 92, 126, .34);
+
+  /* 6 soft milk-pastel tones and calm cute accents */
+  --t-blue: #E2EFFB;  --a-blue: #5F8EC2;
+  --t-pink: #FCE3EC;  --a-pink: #D16B8F;
+  --t-lilac: #EFE7FB; --a-lilac: #8A6EC7;
+  --t-sage: #E2F1DF;  --a-sage: #629A6D;
+  --t-sand: #FBF1D2;  --a-sand: #B5873B;
+  --t-peach: #FDE7DB; --a-peach: #CE7856;
+
+  --pill: #FFFFFF;
+  --field: rgba(94, 72, 102, .045);
+  --field-focus: #FFFFFF;
+  --nav-hover: rgba(168, 124, 166, .08);
+  --nav-on: #FFFFFF;
+  --btn: #FFFFFF; --btn-hover: #FFFDFB; --btn-ink: var(--ink); --btn-shadow: 0 1px 2px rgba(120, 86, 118, .08), 0 6px 16px -10px rgba(132, 92, 126, .32);
+  --btn-on: #4C3D52; --btn-on-ink: #FFFDFB;
+  --tick-line: rgba(94, 72, 102, .24); --tick-ink: #FFFFFF; --tick-on: #D16B8F;
+  --h-ic-bg: rgba(255, 255, 255, .78);
+  --ring-bg: rgba(94, 72, 102, .08);
+  --q-bg: rgba(94, 72, 102, .035);
+  --toast: #4C3D52; --toast-ink: #FFFDFB;
+  --scrim: rgba(62, 51, 66, .26);
+  --modal: #FFFDFB;
+  --tabbar: rgba(255, 252, 249, .88);
+
+  --hero-ink: #3E3342; --hero-ink-2: #6F6075; --hero-pill: rgba(255, 255, 255, .74); --hero-pill-2: rgba(255, 255, 255, .48);
+
+  --m1: #D4E4F7; --m2: #E5DAF8; --m3: #FBF0CD; --m4: #D8ECD4; --m5: #FBD7E4;
+  --face-ink: #4A3D50; --mood-on: rgba(255, 255, 255, .86); --cheek: #F4A5BD;
+  --br-1: #F6F0FD; --br-2: #C7B2EA; --br-ink: #4B3A6B;
+  --week-bg: rgba(94, 72, 102, .035); --week-busy: repeating-linear-gradient(135deg, rgba(94, 72, 102, .03) 0 8px, rgba(179, 136, 217, .07) 8px 16px);
+  --today-ink: #C46488; --today-line: #D16B8F;
+  --heat-0: rgba(94, 72, 102, .06); --heat-1: #F9DCE6; --heat-2: #E9C7F2; --heat-3: #C39CE6; --heat-4: #946DC9;
+  --yd: rgba(94, 72, 102, .045); --star: #E6A94B; --date-dot: #D16B8F;
+  --board: linear-gradient(180deg, #FDF6F0, #F7F1F9);
+  --water-top: #C7E3FA; --water-bottom: #8BBCEB; --glass-line: #A6BBD2;
+  --jar-line: #B8A8C2; --jar-lid: #E0C1A0;
+  --lb-bg: linear-gradient(170deg, #FDF3F7, #F5EFFC 55%, #EFF7ED);
+}
+
+/* soft pastel cloud washes */
+[data-theme="pastel"] body {
+  background:
+    radial-gradient(860px 520px at 6% -6%, rgba(252, 228, 236, .78), transparent 62%),
+    radial-gradient(820px 500px at 96% 4%, rgba(239, 230, 251, .78), transparent 60%),
+    radial-gradient(760px 480px at 52% 24%, rgba(253, 242, 207, .65), transparent 62%),
+    radial-gradient(840px 560px at 14% 106%, rgba(227, 241, 223, .72), transparent 60%),
+    radial-gradient(840px 560px at 92% 104%, rgba(226, 239, 251, .74), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* frosted pastel sidebar */
+[data-theme="pastel"] .side {
+  background: rgba(255, 250, 248, .58);
+  border-right: 1px solid rgba(255, 255, 255, .76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+[data-theme="pastel"] .nav a.on,
+[data-theme="pastel"] .nav-settings.on {
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 1px 2px rgba(132, 92, 126, .08), 0 8px 18px -14px rgba(132, 92, 126, .42);
+}
+[data-theme="pastel"] .nav a.on .ic,
+[data-theme="pastel"] .nav-settings.on .ic { color: var(--a-pink); }
+
+/* soft optical serif details */
+[data-theme="pastel"] .ct { font-variation-settings: "SOFT" 100, "opsz" 36; }
+[data-theme="pastel"] .pt,
+[data-theme="pastel"] .brand-year { font-variation-settings: "SOFT" 100, "opsz" 96; }
+[data-theme="pastel"] .card.tone-paper { background: var(--card); }
+
+/* clean frosted glass surfaces for notes, schedule, and tasks */
+[data-theme="pastel"] .nt-app,
+[data-theme="pastel"] .nt-shell,
+[data-theme="pastel"] .sc-shell,
+[data-theme="pastel"] .tk-shell {
+  border-color: rgba(179, 136, 217, .16);
+}

@@ -44,7 +44,23 @@
     camera: '<path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>',
     breathe: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" opacity=".6"/><circle cx="12" cy="12" r="9.5" opacity=".3"/>',
     pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    notes: '<path d="M6 4h12a2 2 0 0 1 2 2v9l-5 5H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>',
+    folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2H9.5l2 2.2H18.5a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    trash: '<path d="M4.5 7h15M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12M10 11.5v5.5M14 11.5v5.5"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6L20 20"/>',
+    undo: '<path d="M8.5 6.5L4.5 10.5l4 4"/><path d="M4.5 10.5h9.5a4.5 4.5 0 0 1 0 9H11"/>',
+    redo: '<path d="M15.5 6.5l4 4-4 4"/><path d="M19.5 10.5H10a4.5 4.5 0 0 0 0 9h3"/>',
+    highlighter: '<path d="M15 4.5l4.5 4.5-7.8 7.8-4.5-4.5z"/><path d="M7.2 12.3L5 17.5l1.5 1.5 5.2-2.2M4.5 20h15"/>',
+    eraser: '<path d="M7.2 19.5l-3.4-3.4a2 2 0 0 1 0-2.8l7.9-7.9a2 2 0 0 1 2.8 0l5.1 5.1a2 2 0 0 1 0 2.8l-6.2 6.2H7.2z"/><path d="M8.8 8.3l6.9 6.9M13.4 19.5h6.6"/>',
+    paper: '<rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/>',
+    checklist: '<path d="M4.5 7.5l1.5 1.5 3-3M12 7.5h7.5M4.5 12.5l1.5 1.5 3-3M12 12.5h7.5M4.5 17.5l1.5 1.5 3-3M12 17.5h7.5"/>',
+    sketch: '<path d="M15.5 4l4 4-6.5 6.5H9v-4z"/><path d="M4 18.5c2.5-2.5 5-2.5 7 0s4.5 2.5 9-1"/>',
+    share: '<path d="M12 14.5V4M8.5 7.5L12 4l3.5 3.5"/><path d="M5.5 11.5v6.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6.5"/>',
+    expand: '<path d="M15 4.5h4.5V9M19.5 4.5l-5.5 5.5M9 19.5H4.5V15M4.5 19.5l5.5-5.5"/>',
+    sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
+    restore: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.8"/><path d="M4.5 4.5v4.3h4.3"/>',
+    schedule: '<path d="M19.5 10.5V7a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 7v10A2.5 2.5 0 0 0 6 19.5h5.5M3.5 9.5h16M8 3v3M15 3v3"/><circle cx="17" cy="17" r="4"/><path d="M17 15.2V17l1.2 1"/>'
   };
   window.Icons = {
     names: Object.keys(P),

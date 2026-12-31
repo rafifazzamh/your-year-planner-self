@@ -1,0 +1,150 @@
+/* Pastel Diary: warm cream dot-grid stationery cards on a soft buttercream-and-blush pastel gingham desk, written in cocoa ink. */
+[data-theme="stationery"] {
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-body: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --fw-display: 420;
+
+  --bg: #FDF7EE;
+  --ink: #4A3B42;
+  --ink-2: #816D76;
+  --ink-3: #B5A3AC;
+  --line: rgba(180, 140, 155, .18);
+  --focus: #D47A99;
+  --focus-soft: rgba(212, 122, 153, .32);
+
+  --card: #FFFDF8;
+  --card-2: #FFFFFF;
+  --radius: 20px;
+  --radius-tile: 16px;
+  --gap: 16px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 2px 3px rgba(120, 82, 96, .05), 0 14px 28px -22px rgba(120, 82, 96, .26);
+  --mini-shadow: 0 1px 2px rgba(120, 82, 96, .08), 0 5px 12px -9px rgba(120, 82, 96, .28);
+  --hero-shadow: 0 24px 48px -32px rgba(120, 82, 96, .38);
+  --tile-hover: 0 12px 22px -16px rgba(120, 82, 96, .32);
+
+  /* 6 soft pastel stationery tones tuned for warm cream paper */
+  --t-blue: #E6F0FA;  --a-blue: #5E8BB8;
+  --t-pink: #FCE6EE;  --a-pink: #CC6B8B;
+  --t-lilac: #F0E9FA; --a-lilac: #886EC0;
+  --t-sage: #E6F1E2;  --a-sage: #63946C;
+  --t-sand: #FBF1D4;  --a-sand: #B0843B;
+  --t-peach: #FDE9DE; --a-peach: #C97654;
+
+  --pill: #FFFDF8;
+  --field: rgba(145, 108, 122, .06);
+  --field-focus: #FFFFFF;
+  --nav-hover: rgba(204, 107, 139, .08);
+  --nav-on: #FCE6EE;
+  --btn: #FFFDF8; --btn-hover: #FFFFFF; --btn-ink: var(--ink); --btn-shadow: 0 1px 2px rgba(120, 82, 96, .09), 0 5px 14px -9px rgba(120, 82, 96, .28);
+  --btn-on: #54424A; --btn-on-ink: #FFFDF8;
+  --tick-line: rgba(130, 96, 110, .3); --tick-ink: #FFFFFF; --tick-on: #63946C;
+  --h-ic-bg: rgba(255, 253, 248, .82);
+  --ring-bg: rgba(145, 108, 122, .11);
+  --q-bg: rgba(145, 108, 122, .04);
+  --toast: #54424A; --toast-ink: #FFFDF8;
+  --scrim: rgba(74, 59, 66, .26);
+  --modal: #FFFDF8;
+  --tabbar: rgba(255, 253, 248, .94);
+
+  --hero-ink: #4A3B42; --hero-ink-2: #7A656F; --hero-pill: rgba(255, 253, 248, .82); --hero-pill-2: rgba(255, 253, 248, .54);
+
+  --m1: #D9E6F6; --m2: #E7DDF7; --m3: #FAF0CE; --m4: #DCECD6; --m5: #FADBE6;
+  --face-ink: #4A3B42; --mood-on: rgba(252, 230, 238, .65); --cheek: #F1A4BC;
+  --br-1: #F7F1FC; --br-2: #C7B2E6; --br-ink: #4F3D6E;
+  --week-bg: rgba(145, 108, 122, .04); --week-busy: repeating-linear-gradient(135deg, rgba(180, 140, 155, .04) 0 7px, rgba(204, 107, 139, .08) 7px 14px);
+  --today-ink: #C25F82; --today-line: #CC6B8B;
+  --heat-0: rgba(145, 108, 122, .07); --heat-1: #F9DCE6; --heat-2: #E9C7DF; --heat-3: #C998B8; --heat-4: #9E648A;
+  --yd: rgba(145, 108, 122, .05); --star: #E0A243; --date-dot: #CC6B8B;
+  --board: linear-gradient(180deg, #FDF8EF, #FAF2F4);
+  --water-top: #C9E3F8; --water-bottom: #8BBBE6; --glass-line: #A9B8C9;
+  --jar-line: #B8A3AE; --jar-lid: #DFC09C;
+  --lb-bg: linear-gradient(170deg, #FFFBF3, #FCF3F6 55%, #F2F7EE);
+}
+
+/* soft buttercream-and-blush pastel gingham desk surface */
+[data-theme="stationery"] body {
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(248, 206, 219, .26) 0 26px, transparent 26px 52px),
+    repeating-linear-gradient(0deg, rgba(251, 228, 178, .28) 0 26px, transparent 26px 52px);
+  background-attachment: fixed;
+}
+
+/* warm cream stationery sidebar */
+[data-theme="stationery"] .side {
+  background: rgba(255, 253, 248, .92);
+  border-right: 1px solid rgba(180, 140, 155, .2);
+  box-shadow: 6px 0 24px -18px rgba(120, 82, 96, .22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+[data-theme="stationery"] .brand-name {
+  font-family: var(--font-hand);
+  font-size: 17px;
+  color: var(--ink-2);
+}
+[data-theme="stationery"] .nav-label {
+  font-family: var(--font-hand);
+  font-size: 16px;
+  letter-spacing: .01em;
+  color: var(--ink-2);
+}
+[data-theme="stationery"] .nav a,
+[data-theme="stationery"] .nav-settings,
+[data-theme="stationery"] .sheet-nav a {
+  border-radius: 11px;
+}
+[data-theme="stationery"] .nav a.on,
+[data-theme="stationery"] .nav-settings.on {
+  background: var(--t-pink);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(204, 107, 139, .22);
+}
+[data-theme="stationery"] .nav a.on .ic,
+[data-theme="stationery"] .nav-settings.on .ic {
+  color: var(--a-sage);
+}
+
+/* warm cream dot-grid stationery cards with delicate pastel border */
+[data-theme="stationery"] .card {
+  border: 1px solid rgba(180, 140, 155, .18);
+  background-image: radial-gradient(rgba(180, 140, 155, .14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: 8px 8px;
+}
+[data-theme="stationery"] .card.tone-paper {
+  background-color: var(--card);
+}
+
+/* cozy editorial & handwritten stationery details */
+[data-theme="stationery"] .ct { font-variation-settings: "SOFT" 80, "opsz" 36; }
+[data-theme="stationery"] .pt,
+[data-theme="stationery"] .brand-year { font-variation-settings: "SOFT" 80, "opsz" 96; }
+[data-theme="stationery"] .psub {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.3;
+}
+[data-theme="stationery"] .saved {
+  font-family: var(--font-hand);
+  font-size: 16px;
+}
+[data-theme="stationery"] .leafcal {
+  border: 1px solid rgba(180, 140, 155, .2);
+}
+[data-theme="stationery"] .leafcal i {
+  font-family: var(--font-hand);
+  font-size: 14px;
+}
+
+/* crisp stationery surfaces for notes, schedule, and tasks */
+[data-theme="stationery"] .nt-app,
+[data-theme="stationery"] .nt-shell,
+[data-theme="stationery"] .sc-shell,
+[data-theme="stationery"] .tk-shell {
+  background: var(--card);
+  border: 1px solid rgba(180, 140, 155, .22);
+  box-shadow: var(--shadow);
+}

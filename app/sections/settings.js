@@ -8,6 +8,51 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
   function theme() { return (A.P && A.P.theme) || 'meadow'; }
   function niceDate(iso) { if (!iso) return ''; var d = C.parse(iso.slice(0, 10)), n = C.diffDays(d, C.today()); return n === 0 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? n + ' days ago' : C.short(d) + (d.getFullYear() !== C.today().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function niceSyncTime(v) {
+    if (!v) return 'Not synced yet';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    var diff = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+    if (diff < 45) return 'Just now';
+    if (diff < 3600) return Math.round(diff / 60) + ' min ago';
+    var hm = d.toLocaleTimeString ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    return niceDate(C.iso(d)) + (hm ? ' at ' + hm : '');
+  }
+  function renderSyncCard() {
+    if (!window.CloudSync || typeof CloudSync.getStatus !== 'function') return null;
+    var st = CloudSync.getStatus() || {};
+    var gSvg = '<svg class="st-g-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
+    if (!st.signedIn) {
+      return {
+        title: A.T('Multi-device sync'), span: 12, leaf: 'L', cls: 'st-sync',
+        aside: '<span class="st-sync-badge st-sync-local"><i aria-hidden="true"></i>Local only</span>',
+        body: '<div class="st-sync-in"><p class="st-sync-lead">Sign in with Google to auto-sync your planner, tasks, schedule, and Apple Pencil notes privately through your own Google Drive across Mac, iPad, and iPhone.</p>' +
+          '<div class="btn-row st-sync-btns"><button class="btn btn-soft st-main" data-act="csSignIn">' + gSvg + 'Sign in with Google</button>' +
+          '<button class="btn btn-soft st-quiet" data-act="csOpen">' + I('sliders') + 'Setup / Settings</button></div></div>'
+      };
+    }
+    var u = st.user || {}, name = u.name || u.email || 'Google account', email = u.email || '';
+    var init = esc((name || '?').charAt(0).toUpperCase());
+    var av = u.picture
+      ? '<img class="st-sync-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">'
+      : '<span class="st-sync-av st-sync-av-init" aria-hidden="true">' + init + '</span>';
+    var state = st.state || 'synced';
+    var badgeTxt = state === 'syncing' ? 'Syncing…' : state === 'error' ? 'Error' : state === 'synced' ? 'Synced' : 'Local';
+    var meta = st.lastError && state === 'error'
+      ? '<span class="st-sync-err">' + esc(st.lastError) + '</span>'
+      : '<span>' + I('clock') + 'Last sync: ' + esc(niceSyncTime(st.lastSyncAt)) + '</span>';
+    return {
+      title: A.T('Multi-device sync'), span: 12, leaf: 'L', cls: 'st-sync',
+      aside: '<span class="st-sync-badge st-sync-' + esc(state) + '"><i aria-hidden="true"></i>' + badgeTxt + '</span>',
+      body: '<div class="st-sync-signed"><div class="st-sync-who">' + av +
+        '<div class="st-sync-id"><b>' + esc(name) + '</b>' + (email && email !== name ? '<small>' + esc(email) + '</small>' : '') +
+        '<div class="st-sync-meta">' + meta + '</div></div></div>' +
+        '<div class="btn-row st-sync-btns"><button class="btn btn-soft st-main" data-act="csSyncNow">' + I('restore') + 'Sync now</button>' +
+        '<button class="btn btn-soft st-quiet" data-act="csOpen">' + I('sliders') + 'Sync settings</button>' +
+        (st.hasSafety ? '<button class="btn btn-soft st-quiet" data-act="csRestoreSafety">' + I('undo') + 'Undo last sync</button>' : '') +
+        '<button class="btn btn-quiet st-sync-out" data-act="csSignOut">Sign out</button></div></div>'
+    };
+  }
 
   // ---------- live previews of the three themes ----------
   var PREVIEW = {
@@ -36,9 +81,37 @@
       '<path d="M190 70 q8 -14 14 -30" stroke="#F6CF62" stroke-dasharray="2 3" fill="none"/><text x="94" y="40" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="15" fill="#FFF">Good morning</text>' +
       '<rect x="80" y="110" width="150" height="80" rx="10" fill="#212E3B" stroke="rgba(237,229,214,.1)"/><rect x="238" y="110" width="72" height="80" rx="10" fill="#EDE4D1"/>' +
       [0, 1, 2].map(function (i) { return '<rect x="' + (90 + i * 46) + '" y="124" width="40" height="28" rx="6" fill="' + ['#22392F', '#2B2D44', '#3A2A23'][i] + '"/><rect x="' + (114 + i * 46) + '" y="136" width="6" height="11" rx="2" fill="' + (i < 2 ? '#F6CF62' : '#55626C') + '"/>'; }).join('') +
-      '<path d="M246 130 h50 M246 142 h40 M246 154 h46" stroke="#1F2A36" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="250" cy="174" r="6" fill="#E07A3F"/></svg>'
+      '<path d="M246 130 h50 M246 142 h40 M246 154 h46" stroke="#1F2A36" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="250" cy="174" r="6" fill="#E07A3F"/></svg>',
+    pastel: '<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#FDF9F4"/>' +
+      '<circle cx="110" cy="30" r="70" fill="#FCE4EC" opacity=".55"/><circle cx="275" cy="165" r="75" fill="#EFE6FB" opacity=".6"/><circle cx="250" cy="24" r="55" fill="#E2EFFB" opacity=".55"/>' +
+      '<rect width="70" height="200" fill="#FFFDFB" opacity=".92"/><text x="12" y="26" font-family="Fraunces, Georgia, serif" font-size="17" fill="#3E3342">2027</text>' +
+      [44, 58, 72, 86, 100, 114].map(function (y, i) { return '<rect x="12" y="' + y + '" width="' + (36 + (i * 7) % 14) + '" height="5" rx="2.5" fill="' + (i ? '#E7DCE6' : '#FCE3EC') + '"/>'; }).join('') +
+      '<defs><linearGradient id="pvp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCE4EC"/><stop offset="0.52" stop-color="#EFE7FB"/><stop offset="1" stop-color="#E2EFFB"/></linearGradient></defs>' +
+      '<rect x="80" y="10" width="230" height="92" rx="16" fill="url(#pvp)"/><circle cx="280" cy="30" r="12" fill="#FBF1D2"/>' +
+      '<path d="M80 80 q50 -20 110 -6 t120 -6 V86 a16 16 0 0 1 -16 16 H96 a16 16 0 0 1 -16 -16z" fill="#E2F1DF"/>' +
+      '<circle cx="222" cy="70" r="9" fill="#FFF" opacity=".88"/><circle cx="234" cy="68" r="11" fill="#FFF" opacity=".9"/><circle cx="247" cy="71" r="8" fill="#FFF" opacity=".88"/>' +
+      '<text x="94" y="40" font-family="Fraunces, Georgia, serif" font-size="16" fill="#3E3342">Good morning</text>' +
+      '<rect x="80" y="110" width="150" height="80" rx="16" fill="#FFFFFF" opacity=".92"/><rect x="238" y="110" width="72" height="80" rx="16" fill="#E2EFFB"/>' +
+      [0, 1, 2].map(function (i) { return '<rect x="' + (90 + i * 46) + '" y="124" width="40" height="28" rx="10" fill="' + ['#FCE3EC', '#EFE7FB', '#E2F1DF'][i] + '"/><circle cx="' + (118 + i * 46) + '" cy="146" r="4.5" fill="' + ['#D16B8F', '#8A6EC7', '#629A6D'][i] + '"/>'; }).join('') +
+      '<rect x="254" y="122" width="16" height="50" rx="4" fill="none" stroke="#99B9D9" stroke-width="2"/><rect x="256" y="144" width="12" height="26" rx="2" fill="#8BBCEB"/></svg>',
+    stationery: '<svg viewBox="0 0 320 200" aria-hidden="true"><defs><pattern id="pvst" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#FDF5EE"/><rect width="12" height="12" fill="#FAE6EC" opacity=".75"/><rect x="12" y="12" width="12" height="12" fill="#FBF2D8" opacity=".75"/></pattern><pattern id="pvdot" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".8" fill="#C9B2BC" opacity=".5"/></pattern></defs><rect width="320" height="200" fill="url(#pvst)"/>' +
+      '<rect x="8" y="10" width="60" height="180" rx="8" fill="#FFFDF8" stroke="#E8D6DD"/><text x="16" y="32" font-family="Fraunces, Georgia, serif" font-size="16" fill="#4A3B42">2027</text>' +
+      [48, 62, 76, 90, 104].map(function (y, i) { return '<rect x="16" y="' + y + '" width="' + (34 + (i * 5) % 10) + '" height="5" rx="2.5" fill="' + (i ? '#ECE0E4' : '#FCE3EC') + '"/>'; }).join('') +
+      '<rect x="78" y="10" width="232" height="180" rx="12" fill="#FFFDF8" stroke="#E8D6DD"/><rect x="78" y="10" width="232" height="180" rx="12" fill="url(#pvdot)"/>' +
+      '<rect x="172" y="5" width="44" height="10" rx="2" fill="#E2F1DF" opacity=".9" transform="rotate(-2 194 10)"/>' +
+      '<text x="94" y="42" font-family="Fraunces, Georgia, serif" font-size="17" fill="#4A3B42">Good morning</text>' +
+      '<rect x="94" y="52" width="84" height="6" rx="3" fill="#FCE3EC"/>' +
+      [74, 96, 118].map(function (y, i) { return '<circle cx="102" cy="' + y + '" r="6" fill="' + (i < 2 ? '#D16B8F' : 'none') + '" stroke="#D16B8F" stroke-width="1.4"/><rect x="116" y="' + (y - 3) + '" width="' + (76 - i * 12) + '" height="6" rx="3" fill="' + ['#EFE7FB', '#FDE7DB', '#E2F1DF'][i] + '"/>'; }).join('') +
+      '<rect x="218" y="56" width="76" height="84" rx="10" fill="#FBF1D2" opacity=".75" stroke="#EADBC0"/><path d="M230 78 h52 M230 92 h42 M230 106 h48" stroke="#B5873B" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>' +
+      '<rect x="94" y="146" width="200" height="30" rx="9" fill="#E2EFFB" opacity=".8"/><circle cx="112" cy="161" r="6" fill="#5F8EC2" opacity=".7"/><rect x="126" y="158" width="96" height="6" rx="3" fill="#5F8EC2" opacity=".35"/></svg>'
   };
-  var THEMES = [['meadow', 'Meadow', 'Soft and illustrated. A little world whose sky follows the time of day.'], ['blush', 'Blush', 'A paper notebook on pink striped fabric, written in burgundy ink.'], ['summit', 'Summit', 'Mountains, navy and pine, like an outdoor field journal.']];
+  var THEMES = [
+    ['meadow', 'Meadow', 'Soft and illustrated. A little world whose sky follows the time of day.'],
+    ['blush', 'Blush', 'A paper notebook on pink striped fabric, written in burgundy ink.'],
+    ['summit', 'Summit', 'Mountains, navy and pine, like an outdoor field journal.'],
+    ['pastel', 'Pastel Cloud', 'Warm buttercream, strawberry milk, lavender and soft matcha. Calm and cute.'],
+    ['stationery', 'Pastel Diary', 'Warm cream stationery paper on a soft pastel gingham desk, written in cocoa ink.']
+  ];
 
   // little drawing for the backup card, one per theme
   function backupArt() {
@@ -54,8 +127,93 @@
     var keys = Object.keys(days), y = A.P.year, d0 = C.parse(y + '-01-01'), t = C.today();
     for (var i = 0; i < 366; i++) { var x = C.addDays(d0, i); if (x > t || x.getFullYear() !== y) break; keys.push(C.iso(x)); }
     keys.forEach(function (k) { if (seen[k]) return; seen[k] = 1; var d = C.store.day(k) || {}, any = false; if (d.h) { var c = Object.keys(d.h).filter(function (h) { return d.h[h]; }).length; ticks += c; if (c) any = true; } if (d.j && String(d.j).trim()) { pages++; any = true; } if (d.mood || d.water || (d.top3 && d.top3.length) || d.grat) any = true; if (any) n++; });
-    var L = s.s_learning || {}, B = s.s_library || {};
-    return [[n, n === 1 ? 'day with something in it' : 'days with something in them'], [ticks, ticks === 1 ? 'habit tick' : 'habit ticks'], [pages, pages === 1 ? 'journal page' : 'journal pages'], [(B.books || []).length, 'books on your shelf'], [(L.log || []).length, 'practice sessions']].filter(function (x, i) { return x[0] || i < 2; });
+    var L = s.s_learning || {}, B = s.s_library || {}, N = s.s_notes || {}, SC = s.s_schedule || {}, TK = s.s_tasks || {}, TM = s.s_timer || {};
+    var noteCount = (N.notes || []).filter(function (x) { return x && !x.deletedAt; }).length;
+    var schedCount = Array.isArray(SC.items) ? SC.items.length : 0;
+    var taskCount = Array.isArray(TK.items) ? TK.items.length : 0;
+    var focusCount = Array.isArray(TM.log) ? TM.log.length : 0;
+    return [[n, n === 1 ? 'day with something in it' : 'days with something in them'], [ticks, ticks === 1 ? 'habit tick' : 'habit ticks'], [pages, pages === 1 ? 'journal page' : 'journal pages'], [noteCount, noteCount === 1 ? 'note' : 'notes'], [taskCount, taskCount === 1 ? 'task' : 'tasks'], [schedCount, schedCount === 1 ? 'scheduled event' : 'scheduled events'], [focusCount, focusCount === 1 ? 'focus session' : 'focus sessions'], [(B.books || []).length, 'books on your shelf'], [(L.log || []).length, 'practice sessions']].filter(function (x, i) { return x[0] || i < 2; });
+  }
+
+  // ---------- sidebar & dashboard customization helpers ----------
+  function getNavPrefs() {
+    if (A.navPrefs) return A.navPrefs();
+    var all = A.visible().filter(function (id) { return id !== 'settings' && A.screens[id] && A.screens[id].group !== 'none'; });
+    var raw = (C.store.obj('settings').nav) || {};
+    var hidden = {};
+    if (raw.hidden && typeof raw.hidden === 'object') {
+      Object.keys(raw.hidden).forEach(function (k) { if (raw.hidden[k] && k !== 'today' && k !== 'settings') hidden[k] = true; });
+    }
+    var def = ['today', 'tasks', 'schedule', 'notes', 'habits'];
+    var src = Array.isArray(raw.pinned) ? raw.pinned : def;
+    var seen = {}, pinned = [];
+    src.forEach(function (id) { if (!seen[id] && all.indexOf(id) >= 0 && !hidden[id]) { seen[id] = 1; pinned.push(id); } });
+    return { pinned: pinned, hidden: hidden, all: all };
+  }
+  function getDashPrefs(P) {
+    if (A.dashPrefs) return A.dashPrefs(P);
+    return { order: [], hidden: {}, items: [] };
+  }
+  function ensureNav() {
+    var st = C.store.obj('settings');
+    if (!st.nav || typeof st.nav !== 'object' || !Array.isArray(st.nav.pinned)) {
+      var cur = getNavPrefs();
+      st.nav = { pinned: cur.pinned.slice(), hidden: Object.assign({}, cur.hidden) };
+    }
+    if (!st.nav.hidden || typeof st.nav.hidden !== 'object') st.nav.hidden = {};
+    return st.nav;
+  }
+  function ensureDash() {
+    var st = C.store.obj('settings');
+    if (!st.dashboard || typeof st.dashboard !== 'object') {
+      var cur = getDashPrefs(A.P);
+      st.dashboard = { order: cur.order.slice(), hidden: Object.assign({}, cur.hidden), spans: Object.assign({}, cur.spans || {}) };
+    }
+    if (!Array.isArray(st.dashboard.order)) st.dashboard.order = getDashPrefs(A.P).order.slice();
+    if (!st.dashboard.hidden || typeof st.dashboard.hidden !== 'object') st.dashboard.hidden = {};
+    if (!st.dashboard.spans || typeof st.dashboard.spans !== 'object') st.dashboard.spans = {};
+    return st.dashboard;
+  }
+  function renderNavCard() {
+    var prefs = getNavPrefs(), pinned = prefs.pinned, hidden = prefs.hidden || {};
+    var others = prefs.all.filter(function (id) { return pinned.indexOf(id) < 0; });
+    function row(id, idx, isPinned) {
+      var sc = A.screens[id]; if (!sc) return '';
+      var label = sc.nav || id, isToday = id === 'today', isHidden = !isToday && !!hidden[id];
+      var ordBtns = isPinned
+        ? '<button class="st-ord" data-act="stNavMove" data-id="' + esc(id) + '" data-dir="-1" aria-label="Move ' + esc(label) + ' up"' + (idx === 0 ? ' disabled' : '') + '>&#8593;</button>' +
+          '<button class="st-ord" data-act="stNavMove" data-id="' + esc(id) + '" data-dir="1" aria-label="Move ' + esc(label) + ' down"' + (idx === pinned.length - 1 ? ' disabled' : '') + '>&#8595;</button>'
+        : '';
+      var pinBtn = '<button class="st-pin' + (isPinned ? ' on' : '') + '" data-act="stNavPin" data-id="' + esc(id) + '" aria-pressed="' + isPinned + '" aria-label="' + (isPinned ? 'Unpin ' : 'Pin ') + esc(label) + ' from Priority" title="' + (isPinned ? 'Unpin from Priority' : 'Pin to Priority') + '">' + I('star') + '</button>';
+      var visCtrl = isToday
+        ? '<span class="st-lock">Always visible</span>'
+        : '<button class="st-sw" role="switch" aria-checked="' + (!isHidden) + '" data-act="stNavVis" data-id="' + esc(id) + '" aria-label="Show ' + esc(label) + ' in sidebar"><span class="st-sw-track" aria-hidden="true"></span></button>';
+      return '<li class="st-row' + (isHidden ? ' is-hidden' : '') + '"><span class="st-row-main">' + I(sc.icon) + '<span class="st-row-text"><b>' + esc(label) + '</b></span></span><span class="st-row-ctrls">' + ordBtns + pinBtn + visCtrl + '</span></li>';
+    }
+    var pinnedHtml = pinned.length
+      ? '<ul class="st-list">' + pinned.map(function (id, i) { return row(id, i, true); }).join('') + '</ul>'
+      : '<p class="muted small st-empty-hint">No priority menus pinned. Tap a star below to pin one to the top.</p>';
+    var othersHtml = others.length
+      ? '<p class="st-sec-h">Other menus</p><ul class="st-list">' + others.map(function (id, i) { return row(id, i, false); }).join('') + '</ul>'
+      : '';
+    return '<p class="st-sec-h st-sec-first">Priority (top of sidebar)</p>' + pinnedHtml + othersHtml;
+  }
+  function renderDashCard(P) {
+    var dp = getDashPrefs(P), hidden = dp.hidden || {}, byId = {};
+    (A.DASHBOARD_CARDS || []).forEach(function (c) { byId[c.id] = c; });
+    if (Array.isArray(dp.items)) dp.items.forEach(function (c) { if (c && c.id) byId[c.id] = c; });
+    var order = Array.isArray(dp.order) ? dp.order : (Array.isArray(dp.items) ? dp.items.map(function (c) { return c.id; }) : []);
+    if (!order.length) return '<p class="muted small st-empty-hint">No dashboard cards available.</p>';
+    return '<ul class="st-list">' + order.map(function (id, i) {
+      var item = byId[id] || { id: id, label: id, desc: '' };
+      var isHidden = !!hidden[id];
+      return '<li class="st-row' + (isHidden ? ' is-hidden' : '') + '"><span class="st-row-main"><span class="st-row-text"><b>' + esc(item.label) + '</b>' + (item.desc ? '<small>' + esc(item.desc) + '</small>' : '') + '</span></span>' +
+        '<span class="st-row-ctrls">' +
+          '<button class="st-ord" data-act="stDashMove" data-id="' + esc(id) + '" data-dir="-1" aria-label="Move ' + esc(item.label) + ' up"' + (i === 0 ? ' disabled' : '') + '>&#8593;</button>' +
+          '<button class="st-ord" data-act="stDashMove" data-id="' + esc(id) + '" data-dir="1" aria-label="Move ' + esc(item.label) + ' down"' + (i === order.length - 1 ? ' disabled' : '') + '>&#8595;</button>' +
+          '<button class="st-sw" role="switch" aria-checked="' + (!isHidden) + '" data-act="stDashVis" data-id="' + esc(id) + '" aria-label="Show ' + esc(item.label) + ' on Today"><span class="st-sw-track" aria-hidden="true"></span></button>' +
+        '</span></li>';
+    }).join('') + '</ul>';
   }
 
   // ---------- render ----------
@@ -70,6 +228,15 @@
     var st = stats();
     var cards = [
       { title: A.T('How it looks'), span: 12, leaf: 'L', cls: 'st-look', aside: '<span class="muted small">Changes straight away. Your writing stays put.</span>', body: '<div class="st-picks" role="radiogroup" aria-label="Theme">' + picks + '</div>' + probs },
+      { title: A.T('Left sidebar menus'), sub: 'Pin your priority menus to the top of the left sidebar, reorder them, or hide ones you don\'t need.', span: 6, leaf: 'L', id: 'st-customize', cls: 'st-custom st-nav-card',
+        aside: '<button class="btn btn-quiet st-reset-btn" data-act="stNavReset">' + I('restore') + 'Reset sidebar</button>',
+        body: renderNavCard() },
+      { title: A.T('Today dashboard'), sub: 'Choose which cards show on Today and move your top priorities to the front.', span: 6, leaf: 'R', cls: 'st-custom st-dash-card',
+        aside: '<button class="btn btn-quiet st-reset-btn" data-act="stDashReset">' + I('restore') + 'Reset dashboard</button>',
+        body: renderDashCard(P) }];
+    var syncCard = renderSyncCard();
+    if (syncCard) cards.push(syncCard);
+    cards.push(
       { title: A.T('Your backup'), span: 7, leaf: 'R', cls: 'st-backup', body:
         '<div class="st-bk-in">' + backupArt() + '<div><p class="st-bk-lead">Everything you tick and write lives in this browser, on this computer. Nothing is sent anywhere.</p>' +
         '<ul class="st-stats">' + st.map(function (x) { return '<li><b>' + x[0] + '</b> ' + x[1] + '</li>'; }).join('') + '</ul>' +
@@ -85,9 +252,69 @@
         '<div class="st-help-in"><div><p>' + (P.demo ? 'You are looking at Maya\'s demo planner. To make your own, open Claude Code in this folder and say <b>"make my planner"</b>.' : 'To change anything, open Claude Code in this folder and just ask. A few ideas:') + '</p>' +
         '<div class="st-asks">' + ['add a habit: stretch for 5 minutes', 'switch to Summit', 'add mum\'s birthday on 14 March', 'add a trip to Rome in May', 'make it more purple'].map(function (q) { return '<button class="st-ask" data-act="stCopy" data-q="' + esc(q) + '" aria-label="Copy: ' + esc(q) + '">"' + esc(q) + '"' + I('pen') + '</button>'; }).join('') + '</div>' +
         '<p class="muted small">Tap one to copy it.</p></div>' +
-        '<div class="st-help-r"><button class="btn btn-soft" data-act="stWelcome">' + I('spark') + 'Show the welcome again</button><p class="muted small">Private by design. No account, no tracking, no uploads.</p></div></div>' }];
+        '<div class="st-help-r"><button class="btn btn-soft" data-act="stWelcome">' + I('spark') + 'Show the welcome again</button><p class="muted small">Private by design. No account, no tracking, no uploads.</p></div></div>' });
     return A.page({ title: A.T('Settings and backup'), sub: P.demo ? 'Make it look how you like, and keep a copy of everything safe.' : 'Your planner, made for ' + esc(P.name) + '. Make it look how you like, and keep a copy safe.', cards: cards });
   } });
+
+  // ---------- sidebar & dashboard customization actions ----------
+  A.act.stNavPin = function (el) {
+    var id = el.getAttribute('data-id'); if (!id) return;
+    var nav = ensureNav(), idx = nav.pinned.indexOf(id);
+    if (idx >= 0) nav.pinned.splice(idx, 1);
+    else { nav.pinned.push(id); delete nav.hidden[id]; }
+    A.save(); if (A.refreshShell) A.refreshShell(); A.render();
+  };
+  A.act.stNavMove = function (el) {
+    var id = el.getAttribute('data-id'), dir = parseInt(el.getAttribute('data-dir'), 10);
+    if (!id || !dir) return;
+    var nav = ensureNav(), pinned = getNavPrefs().pinned.slice();
+    var idx = pinned.indexOf(id), to = idx + dir;
+    if (idx < 0 || to < 0 || to >= pinned.length) return;
+    var tmp = pinned[to]; pinned[to] = pinned[idx]; pinned[idx] = tmp;
+    nav.pinned = pinned;
+    A.save(); if (A.refreshShell) A.refreshShell(); A.render();
+  };
+  A.act.stNavVis = function (el) {
+    var id = el.getAttribute('data-id');
+    if (!id || id === 'today' || id === 'settings') return;
+    var nav = ensureNav();
+    if (nav.hidden[id]) delete nav.hidden[id];
+    else {
+      nav.hidden[id] = true;
+      var idx = nav.pinned.indexOf(id);
+      if (idx >= 0) nav.pinned.splice(idx, 1);
+    }
+    A.save(); if (A.refreshShell) A.refreshShell(); A.render();
+  };
+  A.act.stNavReset = function () {
+    var st = C.store.obj('settings');
+    delete st.nav;
+    A.save(); if (A.refreshShell) A.refreshShell(); A.render();
+    A.toast('Sidebar menus reset to default');
+  };
+  A.act.stDashMove = function (el) {
+    var id = el.getAttribute('data-id'), dir = parseInt(el.getAttribute('data-dir'), 10);
+    if (!id || !dir) return;
+    var dash = ensureDash(), order = getDashPrefs(A.P).order.slice();
+    var idx = order.indexOf(id), to = idx + dir;
+    if (idx < 0 || to < 0 || to >= order.length) return;
+    var tmp = order[to]; order[to] = order[idx]; order[idx] = tmp;
+    dash.order = order;
+    A.save(); A.render();
+  };
+  A.act.stDashVis = function (el) {
+    var id = el.getAttribute('data-id'); if (!id) return;
+    var dash = ensureDash();
+    if (dash.hidden[id]) delete dash.hidden[id];
+    else dash.hidden[id] = true;
+    A.save(); A.render();
+  };
+  A.act.stDashReset = function () {
+    var st = C.store.obj('settings');
+    delete st.dashboard;
+    A.save(); A.render();
+    A.toast('Today dashboard reset to default');
+  };
 
   // ---------- theme ----------
   A.act.stTheme = function (el) {
@@ -95,7 +322,7 @@
     C.store.obj('settings').theme = t; A.save();
     try { var u = new URL(location.href); if (u.searchParams.has('theme')) { u.searchParams.delete('theme'); history.replaceState(null, '', u.toString()); } } catch (e) { }
     var root = document.documentElement, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function swap() { A.P.theme = t; root.setAttribute('data-theme', t); A.render(); var b = document.querySelector('.st-pick.on'); if (b) { b.focus({ preventScroll: true }); A.sparkle(b, true); } A.toast({ meadow: 'Meadow it is. Fresh air.', blush: 'Blush it is. Pen at the ready.', summit: 'Summit it is. Onwards and upwards.' }[t]); }
+    function swap() { A.P.theme = t; root.setAttribute('data-theme', t); A.render(); var b = document.querySelector('.st-pick.on'); if (b) { b.focus({ preventScroll: true }); A.sparkle(b, true); } A.toast({ meadow: 'Meadow it is. Fresh air.', blush: 'Blush it is. Pen at the ready.', summit: 'Summit it is. Onwards and upwards.', pastel: 'Pastel Cloud it is. Soft and dreamy.', stationery: 'Pastel Diary it is. Fresh stationery ready.' }[t]); }
     if (reduce) { swap(); return; }
     root.classList.add('st-anim', 'st-fading'); setTimeout(function () { swap(); setTimeout(function () { root.classList.remove('st-fading'); setTimeout(function () { root.classList.remove('st-anim'); }, 260); }, 30); }, 220);
   };
@@ -118,9 +345,15 @@
     r.onload = function () {
       var o; try { o = JSON.parse(r.result); if (!o || typeof o !== 'object' || !o.days) throw 0; } catch (e) { A.modal('<h2 class="ct">That file is not a backup</h2><p>It should be a file called something like <b>planner-backup-2027-03-01.json</b>, made with "Download backup". Nothing has changed.</p><button class="btn btn-soft" data-act="closeModal">OK</button>'); el.value = ''; return; }
       var days = Object.keys(o.days).filter(function (k) { return o.days[k] && Object.keys(o.days[k]).length; }).sort();
+      var importNotes = Array.isArray((o.s_notes || {}).notes) ? o.s_notes.notes.filter(function (x) { return x && !x.deletedAt; }).length : 0;
+      var importTasks = Array.isArray((o.s_tasks || {}).items) ? o.s_tasks.items.length : 0;
+      var importSched = Array.isArray((o.s_schedule || {}).items) ? o.s_schedule.items.length : 0;
       A._stPending = r.result; el.value = '';
       A.modal('<h2 class="ct">' + A.T('Restore this backup?') + '</h2><div class="st-restore"><p><b>' + esc(f.name) + '</b></p><ul class="st-stats">' +
         '<li><b>' + days.length + '</b> days of notes and ticks</li>' + (days.length ? '<li>from <b>' + C.short(C.parse(days[0])) + '</b> to <b>' + C.short(C.parse(days[days.length - 1])) + '</b></li>' : '') +
+        (Array.isArray((o.s_notes || {}).notes) ? '<li><b>' + importNotes + '</b> ' + (importNotes === 1 ? 'note' : 'notes') + '</li>' : '') +
+        (importTasks > 0 ? '<li><b>' + importTasks + '</b> ' + (importTasks === 1 ? 'task' : 'tasks') + '</li>' : '') +
+        (importSched > 0 ? '<li><b>' + importSched + '</b> ' + (importSched === 1 ? 'scheduled event' : 'scheduled events') + '</li>' : '') +
         ((o.s_library || {}).books ? '<li><b>' + o.s_library.books.length + '</b> books</li>' : '') + '</ul>' +
         '<p class="muted">This replaces what is in this browser now. A safety copy of the current version is kept, so you can bring it back from Settings.</p>' +
         '<div class="btn-row"><button class="btn btn-soft st-main" data-act="stRestore">' + I('upload') + 'Yes, restore it</button><button class="btn btn-quiet" data-act="closeModal">Keep what I have</button></div></div>');
@@ -130,7 +363,7 @@
   A.act.import = A.act.stImport;
   A.act.stRestore = function () {
     if (!A._stPending) return; safety();
-    try { C.store.importJSON(A._stPending); A._stPending = null; A.act.closeModal(); A.toast('Backup restored. Welcome back.'); } catch (e) { A.toast(e.message); }
+    try { C.store.importJSON(A._stPending); A._stPending = null; if (A.refreshShell) A.refreshShell(); A.act.closeModal(); A.toast('Backup restored. Welcome back.'); } catch (e) { A.toast(e.message); }
   };
 
   // ---------- reset ----------
@@ -151,7 +384,7 @@
   A.act.reset = A.act.stResetOpen;
   A.act.stUndo = function () {
     var u = ls(UNDO); if (!u) return;
-    try { var o = JSON.parse(u); C.store.importJSON(o.data); ls(UNDO, null); A.render(); A.toast('Brought back from ' + niceDate(o.at)); } catch (e) { A.toast('Could not bring that copy back'); }
+    try { var o = JSON.parse(u); C.store.importJSON(o.data); ls(UNDO, null); if (A.refreshShell) A.refreshShell(); A.render(); A.toast('Brought back from ' + niceDate(o.at)); } catch (e) { A.toast('Could not bring that copy back'); }
   };
   A.act.stCopy = function (el) {
     var q = el.getAttribute('data-q');

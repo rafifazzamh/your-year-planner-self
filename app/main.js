@@ -14,6 +14,37 @@
     return App.order.filter(function (id) { var s = App.screens[id]; return !s.when || s.when(P); })
       .sort(function (a, b) { return (App.screens[a].rank || 0) - (App.screens[b].rank || 0) || App.order.indexOf(a) - App.order.indexOf(b); });
   };
+  App.allEnabledScreens = function () {
+    return App.order.filter(function (id) {
+      var s = App.screens[id];
+      return id !== 'settings' && s.group !== 'none' && (!s.when || s.when(P));
+    }).sort(function (a, b) {
+      return (App.screens[a].rank || 0) - (App.screens[b].rank || 0) || App.order.indexOf(a) - App.order.indexOf(b);
+    });
+  };
+  var DEFAULT_PINNED = ['today', 'tasks', 'schedule', 'notes', 'habits'];
+  App.navPrefs = function () {
+    var enabled = App.allEnabledScreens();
+    var enabledSet = {};
+    enabled.forEach(function (id) { enabledSet[id] = true; });
+    var st = C.store.obj('settings');
+    var nav = (st && st.nav && typeof st.nav === 'object') ? st.nav : null;
+    var cleanHidden = {};
+    if (nav && nav.hidden && typeof nav.hidden === 'object') {
+      Object.keys(nav.hidden).forEach(function (id) {
+        if (nav.hidden[id] && id !== 'today' && id !== 'settings' && enabledSet[id]) cleanHidden[id] = true;
+      });
+    }
+    var rawPinned = (nav && Array.isArray(nav.pinned)) ? nav.pinned : DEFAULT_PINNED;
+    var seen = {}, cleanPinned = [];
+    rawPinned.forEach(function (id) {
+      if (enabledSet[id] && !cleanHidden[id] && !seen[id]) {
+        seen[id] = true;
+        cleanPinned.push(id);
+      }
+    });
+    return { pinned: cleanPinned, hidden: cleanHidden, all: enabled };
+  };
   App.on = function (k) { return !!P.mod[k]; };
 
   // ---------- layout helpers ----------
@@ -137,33 +168,66 @@
     main.innerHTML = '<div class="view view-' + id + (again ? ' again' : '') + '">' + sc.render(P) + '</div>';
     if (App._same === id) main.scrollTop = y; else main.scrollTop = 0;
     App._same = id;
-    document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === id); a.setAttribute('aria-current', a.getAttribute('data-nav') === id ? 'page' : 'false'); });
+    syncActiveNav();
     document.title = (sc.title || 'Today') + ' | ' + C.PRODUCT_NAME;
     if (sc.after) sc.after(main);
   };
   App.save = function () { S.save(); };
 
   var GROUPS = [['Every day', 'day'], ['Your year', 'plan'], ['Life', 'life'], ['Reflect', 'reflect']];
-  function shell() {
+  function navMarkup() {
+    var prefs = App.navPrefs();
+    var pinnedSet = {};
+    prefs.pinned.forEach(function (id) { pinnedSet[id] = true; });
     var nav = '';
+    if (prefs.pinned.length) {
+      nav += '<div class="nav-group nav-priority"><p class="nav-label">Priority</p>' + prefs.pinned.map(function (id) {
+        var s = App.screens[id]; return '<a href="#/' + id + '" data-nav="' + id + '">' + I(s.icon) + '<span>' + s.nav + '</span></a>';
+      }).join('') + '</div>';
+    }
     GROUPS.forEach(function (g) {
-      var items = App.visible().filter(function (id) { return App.screens[id].group === g[1]; });
+      var items = prefs.all.filter(function (id) { return !pinnedSet[id] && !prefs.hidden[id] && App.screens[id].group === g[1]; });
       if (!items.length) return;
       nav += '<div class="nav-group"><p class="nav-label">' + g[0] + '</p>' + items.map(function (id) {
         var s = App.screens[id]; return '<a href="#/' + id + '" data-nav="' + id + '">' + I(s.icon) + '<span>' + s.nav + '</span></a>';
       }).join('') + '</div>';
     });
-    var tabs = ['today', 'year', 'goals', 'habits'].filter(function (id) { return App.visible().indexOf(id) >= 0; });
+    var tabs = prefs.pinned.slice(0, 4);
+    if (tabs.length < 4) {
+      prefs.all.forEach(function (id) {
+        if (tabs.length < 4 && !prefs.hidden[id] && tabs.indexOf(id) < 0) tabs.push(id);
+      });
+    }
     var tabbar = tabs.map(function (id) { var s = App.screens[id]; return '<a href="#/' + id + '" data-nav="' + id + '">' + I(s.icon) + '<span>' + (s.tab || s.nav) + '</span></a>'; }).join('') +
       '<button data-act="more">' + I('sliders') + '<span>More</span></button>';
+    return { nav: nav, tabbar: tabbar };
+  }
+  function syncActiveNav() {
+    var id = App.current();
+    document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === id); a.setAttribute('aria-current', a.getAttribute('data-nav') === id ? 'page' : 'false'); });
+  }
+  App.refreshShell = function () {
+    var m = navMarkup();
+    var sideNav = document.querySelector('.side .nav');
+    if (sideNav) sideNav.innerHTML = m.nav;
+    var tabEl = document.querySelector('.tabbar');
+    if (tabEl) tabEl.innerHTML = m.tabbar;
+    var sheetNav = document.querySelector('.sheet-nav');
+    if (sheetNav) sheetNav.innerHTML = m.nav + '<div class="cs-sheet-slot" data-sync-pill></div><div class="nav-group"><a href="#/settings" data-nav="settings">' + I('sliders') + '<span>Settings and backup</span></a></div>';
+    syncActiveNav();
+    if (window.CloudSync) CloudSync.refreshBadges();
+  };
+  function shell() {
+    var m = navMarkup();
     var ys = P.year;
     document.getElementById('app').innerHTML =
       '<aside class="side"><a class="brand" href="#/today"><span class="brand-year">' + ys + '</span><span class="brand-name">' + C.PRODUCT_NAME + '</span></a>' +
-      '<nav class="nav" aria-label="Sections">' + nav + '</nav>' +
+      '<nav class="nav" aria-label="Sections">' + m.nav + '</nav>' +
+      '<div class="cs-side-slot" data-sync-pill></div>' +
       '<a class="nav-settings" href="#/settings" data-nav="settings">' + I('sliders') + '<span>Settings and backup</span></a></aside>' +
       '<main class="main" id="main" tabindex="-1"></main>' +
-      '<nav class="tabbar" aria-label="Main">' + tabbar + '</nav>' +
-      '<div class="sheet" id="sheet"><div class="sheet-card"><button class="icon-btn modal-x" data-act="more" aria-label="Close">' + I('close') + '</button><nav class="sheet-nav">' + nav + '<div class="nav-group"><a href="#/settings" data-nav="settings">' + I('sliders') + '<span>Settings and backup</span></a></div></nav></div></div>' +
+      '<nav class="tabbar" aria-label="Main">' + m.tabbar + '</nav>' +
+      '<div class="sheet" id="sheet"><div class="sheet-card"><button class="icon-btn modal-x" data-act="more" aria-label="Close">' + I('close') + '</button><nav class="sheet-nav">' + m.nav + '<div class="cs-sheet-slot" data-sync-pill></div><div class="nav-group"><a href="#/settings" data-nav="settings">' + I('sliders') + '<span>Settings and backup</span></a></div></nav></div></div>' +
       '<div class="modal" id="modal"></div><div class="toast" id="toast" role="status"></div>';
   }
   App.act.more = function () { document.getElementById('sheet').classList.toggle('open'); };
@@ -210,11 +274,12 @@
     if (P.demo && App.seedDemo) App.seedDemo(P, S);
     var st = S.state.settings || {};
     var theme = C.query.get('theme') || st.theme || P.theme;
-    P.theme = ['meadow', 'blush', 'summit'].indexOf(theme) >= 0 ? theme : 'meadow';
+    P.theme = ['meadow', 'blush', 'summit', 'pastel', 'stationery'].indexOf(theme) >= 0 ? theme : 'meadow';
     document.documentElement.setAttribute('data-theme', P.theme);
     document.documentElement.classList.toggle('custom', !!P.custom_colors);
     App.problems = problems || [];
     shell(); bind();
+    if (window.CloudSync) CloudSync.init();
     if (C.query.get('screen')) location.hash = '#/' + C.query.get('screen');
     App.render();
     document.documentElement.classList.add('ready');

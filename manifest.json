@@ -1,0 +1,16 @@
+{
+  "name": "Your Year Planner & Notes",
+  "short_name": "Year Planner",
+  "start_url": "./notes.html",
+  "display": "standalone",
+  "background_color": "#F1F3EC",
+  "theme_color": "#F1F3EC",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23E1EDDD'/%3E%3Cpath d='M0 132c30-24 54-24 78-12s48 12 114-12v84H0z' fill='%2378B06E'/%3E%3Ccircle cx='132' cy='64' r='22' fill='%23F6CF62'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
