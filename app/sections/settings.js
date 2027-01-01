@@ -127,12 +127,13 @@
     var keys = Object.keys(days), y = A.P.year, d0 = C.parse(y + '-01-01'), t = C.today();
     for (var i = 0; i < 366; i++) { var x = C.addDays(d0, i); if (x > t || x.getFullYear() !== y) break; keys.push(C.iso(x)); }
     keys.forEach(function (k) { if (seen[k]) return; seen[k] = 1; var d = C.store.day(k) || {}, any = false; if (d.h) { var c = Object.keys(d.h).filter(function (h) { return d.h[h]; }).length; ticks += c; if (c) any = true; } if (d.j && String(d.j).trim()) { pages++; any = true; } if (d.mood || d.water || (d.top3 && d.top3.length) || d.grat) any = true; if (any) n++; });
-    var L = s.s_learning || {}, B = s.s_library || {}, N = s.s_notes || {}, SC = s.s_schedule || {}, TK = s.s_tasks || {}, TM = s.s_timer || {};
+    var L = s.s_learning || {}, B = s.s_library || {}, N = s.s_notes || {}, SC = s.s_schedule || {}, TK = s.s_tasks || {}, TM = s.s_timer || {}, IB = s.s_ibadah || {};
     var noteCount = (N.notes || []).filter(function (x) { return x && !x.deletedAt; }).length;
     var schedCount = Array.isArray(SC.items) ? SC.items.length : 0;
     var taskCount = Array.isArray(TK.items) ? TK.items.length : 0;
     var focusCount = Array.isArray(TM.log) ? TM.log.length : 0;
-    return [[n, n === 1 ? 'day with something in it' : 'days with something in them'], [ticks, ticks === 1 ? 'habit tick' : 'habit ticks'], [pages, pages === 1 ? 'journal page' : 'journal pages'], [noteCount, noteCount === 1 ? 'note' : 'notes'], [taskCount, taskCount === 1 ? 'task' : 'tasks'], [schedCount, schedCount === 1 ? 'scheduled event' : 'scheduled events'], [focusCount, focusCount === 1 ? 'focus session' : 'focus sessions'], [(B.books || []).length, 'books on your shelf'], [(L.log || []).length, 'practice sessions']].filter(function (x, i) { return x[0] || i < 2; });
+    var preachN = Array.isArray(IB.preach) ? IB.preach.length : 0;
+    return [[n, n === 1 ? 'day with something in it' : 'days with something in them'], [ticks, ticks === 1 ? 'habit tick' : 'habit ticks'], [pages, pages === 1 ? 'journal page' : 'journal pages'], [noteCount, noteCount === 1 ? 'note' : 'notes'], [taskCount, taskCount === 1 ? 'task' : 'tasks'], [schedCount, schedCount === 1 ? 'scheduled event' : 'scheduled events'], [focusCount, focusCount === 1 ? 'focus session' : 'focus sessions'], [preachN, preachN === 1 ? 'kajian note' : 'kajian notes'], [(B.books || []).length, 'books on your shelf'], [(L.log || []).length, 'practice sessions']].filter(function (x, i) { return x[0] || i < 2; });
   }
 
   // ---------- sidebar & dashboard customization helpers ----------

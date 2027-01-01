@@ -321,6 +321,7 @@
     { id: 'tasks', label: 'Tasks & deadlines', desc: 'Open tasks and upcoming deadlines', available: function (P) { return !!(P.mod && P.mod.tasks); } },
     { id: 'timer', label: 'Focus timer', desc: 'Stopwatch & countdown that logs time to Schedule', available: function () { return typeof A.focusTimerCard === 'function'; } },
     { id: 'habits', label: 'Habit garden', desc: 'Daily and weekly habit tiles', available: function (P) { return !!(P.habits && P.habits.length); } },
+    { id: 'ibadah', label: 'Ibadah', desc: 'Daily prayers, Quran & fasting', available: function (P) { return !!(P.mod && P.mod.ibadah) && typeof A.ibadahCard === 'function'; } },
     { id: 'week', label: 'Your week', desc: 'Weekly schedule overview', available: function () { return true; } },
     { id: 'top3', label: 'Top three for today', desc: 'Your three main priorities today', available: function () { return true; } },
     { id: 'notes', label: 'Recent notes', desc: 'Latest notes and sketches', available: function (P) { return !!(P.mod && P.mod.notes); } },
@@ -330,6 +331,7 @@
     { id: 'journal', label: 'Today\'s page', desc: 'Daily writing prompt', available: function (P) { return !!(P.mod && P.mod.journal); } },
     { id: 'gratitude', label: 'Gratitude & breathe', desc: 'Daily gratitude or breathing pause', available: function () { return true; } },
     { id: 'goals', label: 'Where you\'re headed', desc: 'Progress on your yearly goals', available: function (P) { return !!(P.goals && P.goals.length); } },
+    { id: 'insights', label: 'Weekly insights', desc: 'Your week in habits, prayers, tasks & focus', available: function (P) { return !!(P.mod && P.mod.insights) && typeof A.insightsCard === 'function'; } },
     { id: 'consistency', label: 'Consistency', desc: '26-week habit heatmap', available: function (P) { return !!(P.habits && P.habits.length); } }
   ];
   A.dashPrefs = function (P) {
@@ -375,7 +377,7 @@
     return st.dashboard;
   }
   function defaultSpan(id) {
-    return { tasks: 6, timer: 6, habits: 12, week: 12, top3: 6, notes: 6, water: 4, mood: 4, soon: 4, journal: 7, gratitude: 5, goals: 12, consistency: 12 }[id] || 6;
+    return { tasks: 6, timer: 6, habits: 12, ibadah: 6, week: 12, top3: 6, notes: 6, water: 4, mood: 4, soon: 4, journal: 7, gratitude: 5, goals: 12, insights: 6, consistency: 12 }[id] || 6;
   }
   A.tdReorderCard = function (fromId, toId) {
     if (!fromId || !toId || fromId === toId) return;
@@ -461,6 +463,7 @@
     if (id === 'tasks') return { title: blush ? 'tasks & deadlines' : 'Tasks & deadlines', cls: 'td-tasks-card', span: 6, leaf: 'L', aside: go('tasks', 'All tasks'), body: tasksCardBody() };
     if (id === 'timer' && typeof A.focusTimerCard === 'function') return Object.assign({}, A.focusTimerCard(P));
     if (id === 'habits') return { title: blush ? 'habits' : P.theme === 'summit' ? 'Trail lanterns' : 'Habit garden', cls: 'garden', span: 12, leaf: 'R', aside: '<span class="garden-count muted">' + gardenCount(P) + '</span>' + go('habits', 'All habits'), body: '<div class="habits">' + P.habits.map(habitTile).join('') + '</div>' };
+    if (id === 'ibadah' && typeof A.ibadahCard === 'function') return Object.assign({}, A.ibadahCard(P));
     if (id === 'week') return { title: blush ? 'this week' : 'Your week', cls: 'week-card', span: 12, leaf: 'L', aside: go('schedule', 'Open schedule'), body: weekView(P) };
     if (id === 'top3') return { title: blush ? 'the daily view' : 'Top three for today', cls: 'top3', span: 6, leaf: 'L', body: top3(P) };
     if (id === 'notes') return { title: blush ? 'recent notes' : 'Recent notes', cls: 'td-notes-card', span: 6, leaf: 'R', aside: go('notes', 'All notes'), body: notesCardBody() };
@@ -473,6 +476,7 @@
       return { title: blush ? 'breathe' : 'Breathe', cls: 'breathe-card', tone: blush ? '' : 'lilac', span: 5, leaf: 'R', body: breathe() };
     }
     if (id === 'goals') return { title: blush ? 'where you\'re headed' : 'Where you\'re headed', cls: 'headed-card', span: 12, leaf: 'R', aside: go('goals', 'All goals'), body: headed(P) };
+    if (id === 'insights' && typeof A.insightsCard === 'function') return Object.assign({}, A.insightsCard(P));
     if (id === 'consistency') return { title: blush ? 'consistency' : 'Consistency', sub: 'The last 26 weeks of your daily habits', cls: 'consistency', span: 12, leaf: 'L', aside: go('year', 'Your year'), body: heat(P, 26) };
     return null;
   }

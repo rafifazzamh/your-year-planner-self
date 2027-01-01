@@ -90,9 +90,9 @@
     o.sunday_review = (p.sunday_review && p.sunday_review.length) ? p.sunday_review : ['What went well this week?', 'What felt heavy?', 'One thing to carry into next week'];
     o.dates = (p.dates || []).filter(function (d) { return d && d.date && d.title; });
     var m = p.modules || {};
-    var def = { water: true, mood: true, journal: true, sunday_review: true, notes: true, schedule: true, tasks: true };
+    var def = { water: true, mood: true, journal: true, sunday_review: true, notes: true, schedule: true, tasks: true, ibadah: true, insights: true };
     o.mod = {};
-    ['water', 'mood', 'journal', 'sunday_review', 'notes', 'tasks', 'schedule', 'look_back', 'life_wheel', 'travel', 'things', 'monthly', 'money', 'health', 'people', 'home', 'learning', 'books', 'gratitude', 'year_review'].forEach(function (k) {
+    ['water', 'mood', 'journal', 'sunday_review', 'notes', 'tasks', 'schedule', 'ibadah', 'insights', 'look_back', 'life_wheel', 'travel', 'things', 'monthly', 'money', 'health', 'people', 'home', 'learning', 'books', 'gratitude', 'year_review'].forEach(function (k) {
       var v = (k in m) ? m[k] : def[k];
       o.mod[k] = v ? (typeof v === 'object' ? v : {}) : null;
     });

@@ -60,7 +60,9 @@
     expand: '<path d="M15 4.5h4.5V9M19.5 4.5l-5.5 5.5M9 19.5H4.5V15M4.5 19.5l5.5-5.5"/>',
     sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
     restore: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.8"/><path d="M4.5 4.5v4.3h4.3"/>',
-    schedule: '<path d="M19.5 10.5V7a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 7v10A2.5 2.5 0 0 0 6 19.5h5.5M3.5 9.5h16M8 3v3M15 3v3"/><circle cx="17" cy="17" r="4"/><path d="M17 15.2V17l1.2 1"/>'
+    schedule: '<path d="M19.5 10.5V7a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 7v10A2.5 2.5 0 0 0 6 19.5h5.5M3.5 9.5h16M8 3v3M15 3v3"/><circle cx="17" cy="17" r="4"/><path d="M17 15.2V17l1.2 1"/>',
+    crescent: '<path d="M18.5 14.8A7.6 7.6 0 0 1 9.2 5.5a7.6 7.6 0 1 0 9.3 9.3z"/><path d="M17.5 4.8l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+    chart: '<path d="M4 19.5h16"/><rect x="5.5" y="12.5" width="3" height="7" rx="1"/><rect x="10.5" y="8.5" width="3" height="11" rx="1"/><rect x="15.5" y="5" width="3" height="14.5" rx="1"/>'
   };
   window.Icons = {
     names: Object.keys(P),

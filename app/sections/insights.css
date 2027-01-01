@@ -1,0 +1,491 @@
+/* Weekly Insights & Life Stats — scoped strictly to .view-insights, .in-*, .in-today-card */
+
+/* ---------- Week switcher toolbar ---------- */
+.in-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.in-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.in-range-label {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: var(--fw-display, 400);
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+.in-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--t-sage);
+  color: var(--a-sage);
+  font-size: 12px;
+  font-weight: 600;
+}
+.in-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: var(--mini-shadow);
+  border: 1px solid var(--line);
+}
+.in-sw-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background .2s, color .2s;
+}
+.in-sw-btn .ic {
+  width: 15px;
+  height: 15px;
+}
+.in-sw-btn.on {
+  background: var(--btn-on);
+  color: var(--btn-on-ink);
+}
+@media (hover: hover) {
+  .in-sw-btn:hover:not(.on) {
+    background: var(--nav-hover);
+    color: var(--ink);
+  }
+}
+
+/* ---------- Top KPI strip ---------- */
+.in-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.in-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: var(--radius-tile, 18px);
+  background: var(--tone, var(--card));
+  box-shadow: var(--mini-shadow);
+  min-width: 0;
+}
+.in-kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-kpi-val {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.05;
+  font-weight: var(--fw-display, 500);
+  color: var(--ink);
+  letter-spacing: -.02em;
+}
+.in-kpi-val small {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-left: 2px;
+}
+.in-kpi-sub {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 7-Day Rhythm SVG Chart ---------- */
+.in-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.in-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.in-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.in-dot-hab { background: var(--a-sage); }
+.in-dot-ib  { background: var(--a-blue); }
+
+.in-chart-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+.in-rhythm-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.in-grid-line {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.in-axis-lbl {
+  fill: var(--ink-3);
+  font-size: 10.5px;
+  font-family: var(--font-body);
+}
+.in-day-lbl {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-body);
+}
+.in-day-lbl.on {
+  fill: var(--today-ink, var(--ink));
+  font-weight: 700;
+}
+.in-today-col {
+  fill: var(--field);
+}
+.in-bar-track {
+  fill: var(--heat-0, var(--field));
+}
+.in-bar {
+  transition: opacity .2s;
+}
+.in-bar-hab { fill: var(--a-sage); }
+.in-bar-ib  { fill: var(--a-blue); }
+@media (hover: hover) {
+  .in-bar:hover { opacity: .84; }
+}
+.in-empty-hint {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* ---------- Focus & Work card ---------- */
+.in-focus-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.in-focus-total {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.in-big {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+  font-weight: var(--fw-display, 500);
+  color: var(--ink);
+  letter-spacing: -.02em;
+}
+.in-cat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.in-cat-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.in-cat-name {
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-cat-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--field);
+  overflow: hidden;
+  display: block;
+}
+.in-cat-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--acc, var(--a-blue));
+}
+.in-cat-val {
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.in-empty-sm {
+  font-size: 13.5px;
+  margin: 4px 0 8px;
+}
+.in-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 16px 0 12px;
+}
+.in-sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.in-task-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.in-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--tone, var(--field));
+  color: var(--ink);
+  font-size: 13px;
+}
+.in-pill b {
+  font-weight: 700;
+  color: var(--acc, var(--ink));
+}
+
+/* ---------- Mood, Sleep & Quran card ---------- */
+.in-spark-wrap {
+  width: 100%;
+  margin-bottom: 14px;
+}
+.in-spark-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.in-spark-line {
+  fill: none;
+  stroke: var(--a-pink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.in-spark-dot {
+  stroke: var(--card-2, var(--card));
+  stroke-width: 2;
+}
+.in-m1 { fill: var(--m1, var(--a-blue)); }
+.in-m2 { fill: var(--m2, var(--a-lilac)); }
+.in-m3 { fill: var(--m3, var(--a-sand)); }
+.in-m4 { fill: var(--m4, var(--a-sage)); }
+.in-m5 { fill: var(--m5, var(--a-pink)); }
+.in-spark-empty {
+  fill: var(--line);
+}
+
+.in-sleep-box {
+  margin-top: 2px;
+}
+.in-sleep-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.in-sleep-val {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: var(--fw-display, 500);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.in-sleep-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--field);
+  overflow: hidden;
+  display: block;
+}
+.in-sleep-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--a-lilac);
+}
+.in-sleep-pct {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.in-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.in-mini-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: var(--radius-tile, 14px);
+  background: var(--tone, var(--field));
+  text-align: center;
+}
+.in-mini-stat b {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: var(--fw-display, 500);
+  color: var(--ink);
+}
+.in-mini-stat span {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+/* ---------- Today dashboard widget (.in-today-card) ---------- */
+.in-today-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.in-today-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-tile, 14px);
+  background: var(--tone, var(--field));
+  min-width: 0;
+}
+.in-today-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.in-today-val {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: var(--fw-display, 500);
+  color: var(--ink);
+  letter-spacing: -.015em;
+}
+
+/* ---------- Theme refinements ---------- */
+[data-theme="blush"] .in-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+[data-theme="blush"] .in-kpi {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+[data-theme="blush"] .in-switcher {
+  background: var(--paper);
+  box-shadow: none;
+}
+[data-theme="blush"] .in-today-tile,
+[data-theme="blush"] .in-mini-stat {
+  border: 1px solid var(--line);
+}
+
+[data-theme="summit"] .in-kpi,
+[data-theme="summit"] .in-today-tile,
+[data-theme="summit"] .in-mini-stat {
+  border: 1px solid var(--line);
+}
+[data-theme="summit"] .in-spark-dot {
+  stroke: var(--card);
+}
+
+[data-theme="pastel"] .in-switcher {
+  background: rgba(255, 253, 250, .92);
+}
+[data-theme="stationery"] .in-kpi,
+[data-theme="stationery"] .in-today-tile,
+[data-theme="stationery"] .in-mini-stat {
+  border: 1px dashed var(--line);
+}
+
+/* ---------- Responsive & accessibility ---------- */
+@media (max-width: 960px) {
+  .in-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .in-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .in-kpi {
+    padding: 13px 14px;
+  }
+  .in-kpi-val {
+    font-size: 26px;
+  }
+  .in-toolbar {
+    align-items: flex-start;
+  }
+  .in-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .in-sw-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@media (pointer: coarse) {
+  .in-sw-btn {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .in-sw-btn,
+  .in-bar {
+    transition: none;
+  }
+}
